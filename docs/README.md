@@ -1,6 +1,6 @@
 # System Documentation
 
-This directory serves as the **Single Source of Truth** for business definitions, system architecture, data contracts, dataset governance, and technical design decisions.
+This directory serves as the **Single Source of Truth** for business definitions, system architecture, data contracts, dataset governance, and analytical baselines.
 
 ## Contents
 
@@ -12,3 +12,5 @@ This directory serves as the **Single Source of Truth** for business definitions
 6. **`06_data_dictionary.md` — Data Dictionary:** Column-level definitions, types, constraints, and source mappings for the canonical schema.
 7. **`07_er_diagram.md` — Entity-Relationship Diagram:** Normalized relational schema blueprint with primary keys, foreign keys, and indexes.
 8. **`08_data_quality_report.md` — Data Quality Report:** Programmatic audit of raw dataset completeness, duplicates, temporal ranges, anomalies, and key integrity.
+9. **`09_eda_business_analytics_report.md` — EDA & Business Analytics Report:** SQL-backed sales KPIs, trends, seasonality, Pareto category/product rankings, regional metrics, fulfillment reliability, and demand sparsity baseline.
+10. **`10_customer_analytics_report.md` — Customer Analytics Report:** Observed RFM segmentation, unsupervised clustering benchmarks, monthly cohort retention matrix, at-risk repeat buyers, and CLV feasibility evaluation.

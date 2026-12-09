@@ -132,10 +132,8 @@ def run_domain_checks(tables: dict[str, pd.DataFrame]) -> dict[str, Any]:
     payments = tables["olist_order_payments_dataset.csv"].copy()
     translations = tables["product_category_name_translation.csv"].copy()
 
-    # Order status distribution
     status_counts = orders["order_status"].value_counts(dropna=False).to_dict()
 
-    # Repeat customer check via customer_unique_id
     orders_with_cust = orders.merge(
         customers[["customer_id", "customer_unique_id"]], on="customer_id", how="left"
     )
@@ -146,40 +144,31 @@ def run_domain_checks(tables: dict[str, pd.DataFrame]) -> dict[str, Any]:
         (repeat_customers / total_unique_customers * 100.0) if total_unique_customers > 0 else 0.0
     )
 
-    # Referential integrity checks
     orphan_checks = {
         "orders.customer_id -> customers.customer_id": int(
             (~orders["customer_id"].isin(customers["customer_id"])).sum()
         ),
-        "order_items.order_id -> orders.order_id": int(
-            (~items["order_id"].isin(orders["order_id"])).sum()
-        ),
+        "order_items.order_id -> orders.order_id": int((~items["order_id"].isin(orders["order_id"])).sum()),
         "order_items.product_id -> products.product_id": int(
             (~items["product_id"].isin(products["product_id"])).sum()
         ),
         "order_items.seller_id -> sellers.seller_id": int(
             (~items["seller_id"].isin(sellers["seller_id"])).sum()
         ),
-        "payments.order_id -> orders.order_id": int(
-            (~payments["order_id"].isin(orders["order_id"])).sum()
-        ),
+        "payments.order_id -> orders.order_id": int((~payments["order_id"].isin(orders["order_id"])).sum()),
     }
 
-    # Orders without items or payments
     orders_without_items = int((~orders["order_id"].isin(items["order_id"])).sum())
     orders_without_payments = int((~orders["order_id"].isin(payments["order_id"])).sum())
 
-    # Untranslated product categories
     non_null_cats = set(products["product_category_name"].dropna().unique())
     translated_cats = set(translations["product_category_name"].dropna().unique())
     untranslated_cats = sorted(non_null_cats - translated_cats)
 
-    # Numeric sanity checks
     non_positive_price = int((items["price"] <= 0).sum())
     negative_freight = int((items["freight_value"] < 0).sum())
     non_positive_payment = int((payments["payment_value"] <= 0).sum())
 
-    # Chronological sanity checks
     purchase_ts = pd.to_datetime(orders["order_purchase_timestamp"], errors="coerce")
     approved_ts = pd.to_datetime(orders["order_approved_at"], errors="coerce")
     carrier_ts = pd.to_datetime(orders["order_delivered_carrier_date"], errors="coerce")
@@ -193,7 +182,6 @@ def run_domain_checks(tables: dict[str, pd.DataFrame]) -> dict[str, Any]:
         "delivered_before_carrier": int((delivered_ts < carrier_ts).sum()),
     }
 
-    # Delivery performance baseline (delivered orders only)
     delivered_mask = (
         (orders["order_status"] == "delivered")
         & delivered_ts.notna()
@@ -204,10 +192,7 @@ def run_domain_checks(tables: dict[str, pd.DataFrame]) -> dict[str, Any]:
     delay_days = (delivered_ts[delivered_mask] - estimated_ts[delivered_mask]).dt.total_seconds() / 86400.0
     on_time_rate_pct = float((delay_days <= 0).mean() * 100.0) if len(delay_days) > 0 else 0.0
 
-    # Monthly order volume check (for boundary truncation visibility)
-    monthly_orders = (
-        purchase_ts.dt.to_period("M").value_counts().sort_index()
-    )
+    monthly_orders = purchase_ts.dt.to_period("M").value_counts().sort_index()
 
     return {
         "status_counts": status_counts,
@@ -233,9 +218,7 @@ def run_domain_checks(tables: dict[str, pd.DataFrame]) -> dict[str, Any]:
     }
 
 
-def render_markdown_report(
-    profiles: list[dict[str, Any]], domain: dict[str, Any]
-) -> str:
+def render_markdown_report(profiles: list[dict[str, Any]], domain: dict[str, Any]) -> str:
     """Format profiling results into a clean Markdown Data Quality Report."""
     lines: list[str] = [
         "# Raw Data Quality Report",
@@ -324,13 +307,15 @@ def render_markdown_report(
             "",
             "### Customer Repeat-Purchase Feasibility (CLV Guardrail)",
             f"- Total distinct `customer_unique_id`: **{domain['total_unique_customers']:,}**",
-            f"- Repeat customers ($\ge 2$ orders): **{domain['repeat_customers']:,}**",
+            f"- Repeat customers ($\\ge 2$ orders): **{domain['repeat_customers']:,}**",
             f"- Observed Repeat Purchase Rate: **{domain['repeat_rate_pct']:.2f}%**",
             "",
             "### Fulfillment & Delivery Lead Time Baseline (Delivered Orders)",
             f"- Evaluated delivered orders: **{ds['delivered_count']:,}**",
-            f"- Mean order-to-delivery lead time: **{ds['avg_lead_days']:.2f} days** (median: **{ds['median_lead_days']:.2f}**, std: **{ds['std_lead_days']:.2f}**)",
-            f"- Observed On-Time Delivery (OTD) rate (`delivered <= estimated`): **{ds['on_time_rate_pct']:.2f}%**",
+            f"- Mean order-to-delivery lead time: **{ds['avg_lead_days']:.2f} days** "
+            f"(median: **{ds['median_lead_days']:.2f}**, std: **{ds['std_lead_days']:.2f}**)",
+            f"- Observed On-Time Delivery (OTD) rate (`delivered <= estimated`): "
+            f"**{ds['on_time_rate_pct']:.2f}%**",
             "",
             "### Monthly Order Volume (Boundary Truncation Audit)",
             "| Year-Month | Orders |",
@@ -346,10 +331,7 @@ def render_markdown_report(
 
 def main() -> None:
     tables = load_raw_tables(RAW_DATA_DIR)
-    profiles = [
-        profile_table(fname, tables[fname], meta)
-        for fname, meta in EXPECTED_FILES.items()
-    ]
+    profiles = [profile_table(fname, tables[fname], meta) for fname, meta in EXPECTED_FILES.items()]
     domain = run_domain_checks(tables)
     report_md = render_markdown_report(profiles, domain)
 
