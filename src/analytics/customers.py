@@ -152,7 +152,9 @@ def compute_customer_rfm(
     df["r_score"] = _quintile_score(df["recency_days"], reverse=True)
     df["f_score"] = _frequency_score(df["frequency"])
     df["m_score"] = _quintile_score(df["monetary"], reverse=False)
-    df["rfm_score"] = df["r_score"].astype(str) + df["f_score"].astype(str) + df["m_score"].astype(str)
+    df["rfm_score"] = (
+        df["r_score"].astype(str) + df["f_score"].astype(str) + df["m_score"].astype(str)
+    )
     df["rfm_segment"] = df.apply(assign_rfm_segment, axis=1)
     return df
 
@@ -232,7 +234,9 @@ def run_customer_clustering(
     n_total = len(rfm_df)
     sample_n = min(eval_sample_size, n_total)
     sample_idx = (
-        rng.choice(n_total, size=sample_n, replace=False) if sample_n < n_total else np.arange(n_total)
+        rng.choice(n_total, size=sample_n, replace=False)
+        if sample_n < n_total
+        else np.arange(n_total)
     )
     X_sample = X_scaled[sample_idx]
 
@@ -249,7 +253,6 @@ def run_customer_clustering(
         km_sil = float(silhouette_score(X_sample, km_labels_sample))
         km_db = float(davies_bouldin_score(X_sample, km_labels_sample))
 
-        # Bootstrap stability (ARI across 3 subsamples of size 75%)
         ari_scores: list[float] = []
         sub_n = max(k + 5, int(sample_n * 0.75))
         for seed_offset in range(1, 4):
@@ -275,7 +278,6 @@ def run_customer_clustering(
             best_score = km_sil
             best_k = k
 
-        # Hierarchical (Ward linkage) on evaluation sample
         agg = AgglomerativeClustering(n_clusters=k, linkage="ward")
         agg_labels = agg.fit_predict(X_sample)
         agg_sil = float(silhouette_score(X_sample, agg_labels))
@@ -292,7 +294,6 @@ def run_customer_clustering(
             }
         )
 
-    # DBSCAN diagnostic evaluation
     dbscan = DBSCAN(eps=0.85, min_samples=25)
     db_labels = dbscan.fit_predict(X_sample)
     non_noise_mask = db_labels != -1
@@ -317,7 +318,6 @@ def run_customer_clustering(
         }
     )
 
-    # Fit final selected K-Means on full customer matrix
     final_kmeans = KMeans(n_clusters=best_k, n_init=10, random_state=random_state)
     full_labels = final_kmeans.fit_predict(X_scaled)
 
@@ -346,17 +346,24 @@ def run_customer_clustering(
     )
 
     median_recency = float(clustered["recency_days"].median())
+    median_monetary = float(clustered["monetary"].median())
     labels_map: dict[int, str] = {}
-    for idx, row in profiles.iterrows():
+    used_labels: set[str] = set()
+
+    for _, row in profiles.iterrows():
         cid = int(row["cluster_id"])
         if float(row["avg_frequency"]) >= 1.5:
-            labels_map[cid] = "Multi-Order Loyalists"
-        elif idx == 0:
-            labels_map[cid] = "High-Ticket Single Buyers"
+            base_label = "Multi-Order Loyalists"
         elif float(row["avg_recency_days"]) <= median_recency:
-            labels_map[cid] = "Recent Low-Spend Shoppers"
+            base_label = "Recent Single-Order Buyers"
+        elif float(row["avg_monetary"]) >= median_monetary:
+            base_label = "Lapsed High-Ticket Buyers"
         else:
-            labels_map[cid] = "Lapsed Low-Spend Shoppers"
+            base_label = "Lapsed Low-Spend Buyers"
+
+        label = base_label if base_label not in used_labels else f"{base_label} (Tier {cid})"
+        used_labels.add(label)
+        labels_map[cid] = label
 
     profiles["cluster_label"] = profiles["cluster_id"].map(labels_map)
     clustered["cluster_label"] = clustered["cluster_id"].map(labels_map)
@@ -418,8 +425,14 @@ def compute_cohort_retention(
             SELECT
                 co.cohort_month,
                 (
-                    (EXTRACT(YEAR FROM o.order_month)::INT - EXTRACT(YEAR FROM co.cohort_month)::INT) * 12
-                    + (EXTRACT(MONTH FROM o.order_month)::INT - EXTRACT(MONTH FROM co.cohort_month)::INT)
+                    (
+                        EXTRACT(YEAR FROM o.order_month)::INT
+                        - EXTRACT(YEAR FROM co.cohort_month)::INT
+                    ) * 12
+                    + (
+                        EXTRACT(MONTH FROM o.order_month)::INT
+                        - EXTRACT(MONTH FROM co.cohort_month)::INT
+                    )
                 )::INT AS period_index,
                 COUNT(DISTINCT o.customer_unique_id)::INT AS active_customers
             FROM customer_orders o
@@ -436,7 +449,9 @@ def compute_cohort_retention(
             ca.period_index,
             cs.cohort_size,
             ca.active_customers,
-            ROUND((ca.active_customers::NUMERIC / cs.cohort_size * 100.0), 3)::FLOAT AS retention_rate_pct
+            ROUND(
+                (ca.active_customers::NUMERIC / cs.cohort_size * 100.0), 3
+            )::FLOAT AS retention_rate_pct
         FROM cohort_activity ca
         INNER JOIN cohort_sizes cs ON ca.cohort_month = cs.cohort_month
         WHERE ca.period_index <= :max_periods
@@ -449,7 +464,9 @@ def compute_cohort_retention(
     if long_df.empty:
         return {"long": long_df, "matrix": pd.DataFrame()}
 
-    matrix = long_df.pivot(index="cohort_month", columns="period_index", values="retention_rate_pct")
+    matrix = long_df.pivot(
+        index="cohort_month", columns="period_index", values="retention_rate_pct"
+    )
     return {"long": long_df, "matrix": matrix}
 
 
@@ -485,10 +502,11 @@ def evaluate_clv_feasibility(rfm_df: pd.DataFrame) -> dict[str, Any]:
     """Assess whether observed repeat-purchase depth justifies predictive CLV modeling."""
     total_customers = int(len(rfm_df))
     repeat_customers = int((rfm_df["frequency"] >= 2).sum()) if total_customers > 0 else 0
-    repeat_rate_pct = round(repeat_customers / total_customers * 100.0, 2) if total_customers > 0 else 0.0
+    repeat_rate_pct = (
+        round(repeat_customers / total_customers * 100.0, 2) if total_customers > 0 else 0.0
+    )
     avg_frequency = round(float(rfm_df["frequency"].mean()), 3) if total_customers > 0 else 0.0
 
-    # Predictive probabilistic CLV (e.g., BG/NBD) requires substantial repeat history (>= 15%)
     is_supported = repeat_rate_pct >= 15.0
 
     if is_supported:

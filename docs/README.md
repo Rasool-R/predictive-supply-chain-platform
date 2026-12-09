@@ -14,3 +14,4 @@ This directory serves as the **Single Source of Truth** for business definitions
 8. **`08_data_quality_report.md` — Data Quality Report:** Programmatic audit of raw dataset completeness, duplicates, temporal ranges, anomalies, and key integrity.
 9. **`09_eda_business_analytics_report.md` — EDA & Business Analytics Report:** SQL-backed sales KPIs, trends, seasonality, Pareto category/product rankings, regional metrics, fulfillment reliability, and demand sparsity baseline.
 10. **`10_customer_analytics_report.md` — Customer Analytics Report:** Observed RFM segmentation, unsupervised clustering benchmarks, monthly cohort retention matrix, at-risk repeat buyers, and CLV feasibility evaluation.
+11. **`11_demand_forecasting_baseline_report.md` — Demand Forecasting Foundation Report:** Walk-forward validation comparing Naive, Seasonal Naive, Moving Average, Exponential Smoothing, Random Forest, and XGBoost across multi-horizon windows.

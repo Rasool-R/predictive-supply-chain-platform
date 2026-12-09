@@ -47,9 +47,9 @@ Observed customer analytics computed from PostgreSQL over **`2017-01-01` to `201
 | cluster_id | cluster_label | customer_count | customer_share_pct | total_revenue | revenue_share_pct | avg_recency_days | avg_frequency | avg_monetary | avg_categories |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Multi-Order Loyalists | 2,888 | 3.05 | 750,289.67 | 5.58 | 222.72 | 2.11 | 259.80 | 2.15 |
-| 2 | Lapsed Low-Spend Shoppers | 38,803 | 40.97 | 9,463,231.11 | 70.36 | 275.65 | 1.00 | 243.88 | 1.01 |
-| 3 | Recent Low-Spend Shoppers | 15,445 | 16.31 | 1,561,231.59 | 11.61 | 45.58 | 1.00 | 101.08 | 1.01 |
-| 0 | Lapsed Low-Spend Shoppers | 37,567 | 39.67 | 1,674,777.31 | 12.45 | 282.82 | 1.00 | 44.58 | 1.00 |
+| 2 | Lapsed High-Ticket Buyers | 38,803 | 40.97 | 9,463,231.11 | 70.36 | 275.65 | 1.00 | 243.88 | 1.01 |
+| 3 | Recent Single-Order Buyers | 15,445 | 16.31 | 1,561,231.59 | 11.61 | 45.58 | 1.00 | 101.08 | 1.01 |
+| 0 | Lapsed Low-Spend Buyers | 37,567 | 39.67 | 1,674,777.31 | 12.45 | 282.82 | 1.00 | 44.58 | 1.00 |
 
 ---
 
