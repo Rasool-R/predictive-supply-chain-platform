@@ -1,10 +1,14 @@
 # System Documentation
 
-This directory serves as the **Single Source of Truth** for business definitions, system architecture, data contracts, and technical design decisions.
+This directory serves as the **Single Source of Truth** for business definitions, system architecture, data contracts, dataset governance, and technical design decisions.
 
 ## Contents
 
-1. **`01_prd.md` — Product Requirements Document:** Defines the business problem, target personas, functional and non-functional requirements, and measurable success criteria.
-2. **`02_business_use_cases.md` — Business Use Cases & KPI Definitions:** Specifies core analytical questions, formal mathematical formulas for business metrics, and decision-support rules.
-3. **`03_initial_architecture.md` — System Architecture:** Details component boundaries, separation of concerns, technology choices, and data flow across ingestion, storage, ML, API, and frontend layers.
-4. **`04_data_requirements.md` — Data Requirements & Entities:** Defines required canonical entities, schema expectations, data quality constraints, and explicit handling of dataset limitations.
+1. **`01_prd.md` — Product Requirements Document:** Business problem, target personas, functional and non-functional requirements, and measurable success criteria.
+2. **`02_business_use_cases.md` — Business Use Cases & KPI Definitions:** Core analytical questions, canonical mathematical formulas, and recommendation explainability contracts.
+3. **`03_initial_architecture.md` — System Architecture:** Component boundaries, separation of concerns, technology choices, and data flow across all platform layers.
+4. **`04_data_requirements.md` — Data Requirements & Entities:** Required canonical entities, schema expectations, data quality constraints, and synthetic data governance.
+5. **`05_dataset_selection_report.md` — Dataset Research & Selection Report:** Comparative evaluation of public retail datasets, selection rationale for Olist, and documented entity gaps.
+6. **`06_data_dictionary.md` — Data Dictionary:** Column-level definitions, types, constraints, and source mappings for the canonical schema.
+7. **`07_er_diagram.md` — Entity-Relationship Diagram:** Normalized relational schema blueprint with primary keys, foreign keys, and indexes.
+8. **`08_data_quality_report.md` — Data Quality Report:** Programmatic audit of raw dataset completeness, duplicates, temporal ranges, anomalies, and key integrity.
