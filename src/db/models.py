@@ -7,8 +7,8 @@ from decimal import Decimal
 from typing import Optional
 
 from sqlalchemy import (
-    Boolean,
     CHAR,
+    Boolean,
     CheckConstraint,
     Date,
     DateTime,
@@ -27,8 +27,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from src.db.base import Base
 
 VALID_ORDER_STATUSES = (
-    "'delivered', 'shipped', 'canceled', 'unavailable', "
-    "'invoiced', 'processing', 'created', 'approved'"
+    "'delivered', 'shipped', 'canceled', 'unavailable', 'invoiced', 'processing', 'created', 'approved'"
 )
 VALID_PO_STATUSES = "'open', 'in_transit', 'received', 'delayed'"
 
@@ -132,16 +131,10 @@ class Order(Base):
     order_status: Mapped[str] = mapped_column(String(32), nullable=False)
     order_purchase_timestamp: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     order_approved_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    order_delivered_carrier_date: Mapped[Optional[datetime]] = mapped_column(
-        DateTime, nullable=True
-    )
-    order_delivered_customer_date: Mapped[Optional[datetime]] = mapped_column(
-        DateTime, nullable=True
-    )
+    order_delivered_carrier_date: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    order_delivered_customer_date: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     order_estimated_delivery_date: Mapped[datetime] = mapped_column(DateTime, nullable=False)
-    delivery_lead_time_days: Mapped[Optional[Decimal]] = mapped_column(
-        Numeric(8, 2), nullable=True
-    )
+    delivery_lead_time_days: Mapped[Optional[Decimal]] = mapped_column(Numeric(8, 2), nullable=True)
     delivery_delay_days: Mapped[Optional[Decimal]] = mapped_column(Numeric(8, 2), nullable=True)
     has_chronology_anomaly: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default="false"

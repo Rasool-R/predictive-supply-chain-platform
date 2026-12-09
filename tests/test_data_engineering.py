@@ -96,7 +96,7 @@ def test_transform_geolocation_deduplicates_to_unique_zip_prefix() -> None:
 
 def test_validation_passes_on_valid_relational_bundle_and_catches_orphans() -> None:
     raw_translations = pd.DataFrame(
-        {"product_category_name":["beleza_saude"],"product_category_name_english":["health_beauty"]}
+        {"product_category_name": ["beleza_saude"], "product_category_name_english": ["health_beauty"]}
     )
     raw_products = pd.DataFrame(
         {

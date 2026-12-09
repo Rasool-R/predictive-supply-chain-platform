@@ -62,9 +62,7 @@ def _check_fk(
             f"has {orphan_count} orphan rows."
         )
     else:
-        result.checks_passed.append(
-            f"FK valid: {child_name}.{child_col} -> {parent_name}.{parent_col}"
-        )
+        result.checks_passed.append(f"FK valid: {child_name}.{child_col} -> {parent_name}.{parent_col}")
 
 
 def validate_transformed_tables(tables: dict[str, pd.DataFrame]) -> ValidationResult:
@@ -95,32 +93,67 @@ def validate_transformed_tables(tables: dict[str, pd.DataFrame]) -> ValidationRe
 
     # Referential integrity checks
     _check_fk(
-        res, "products", tables["products"], "category_name_pt",
-        "product_categories", tables["product_categories"], "category_name_pt",
+        res,
+        "products",
+        tables["products"],
+        "category_name_pt",
+        "product_categories",
+        tables["product_categories"],
+        "category_name_pt",
     )
     _check_fk(
-        res, "orders", tables["orders"], "customer_id",
-        "customers", tables["customers"], "customer_id",
+        res,
+        "orders",
+        tables["orders"],
+        "customer_id",
+        "customers",
+        tables["customers"],
+        "customer_id",
     )
     _check_fk(
-        res, "order_items", tables["order_items"], "order_id",
-        "orders", tables["orders"], "order_id",
+        res,
+        "order_items",
+        tables["order_items"],
+        "order_id",
+        "orders",
+        tables["orders"],
+        "order_id",
     )
     _check_fk(
-        res, "order_items", tables["order_items"], "product_id",
-        "products", tables["products"], "product_id",
+        res,
+        "order_items",
+        tables["order_items"],
+        "product_id",
+        "products",
+        tables["products"],
+        "product_id",
     )
     _check_fk(
-        res, "order_items", tables["order_items"], "seller_id",
-        "sellers", tables["sellers"], "seller_id",
+        res,
+        "order_items",
+        tables["order_items"],
+        "seller_id",
+        "sellers",
+        tables["sellers"],
+        "seller_id",
     )
     _check_fk(
-        res, "order_payments", tables["order_payments"], "order_id",
-        "orders", tables["orders"], "order_id",
+        res,
+        "order_payments",
+        tables["order_payments"],
+        "order_id",
+        "orders",
+        tables["orders"],
+        "order_id",
     )
     _check_fk(
-        res, "order_reviews", tables["order_reviews"], "order_id",
-        "orders", tables["orders"], "order_id",
+        res,
+        "order_reviews",
+        tables["order_reviews"],
+        "order_id",
+        "orders",
+        tables["orders"],
+        "order_id",
     )
 
     # Domain sanity checks
@@ -153,9 +186,7 @@ def validate_transformed_tables(tables: dict[str, pd.DataFrame]) -> ValidationRe
     calendar_dates = set(tables["calendar_dates"]["calendar_date"].unique())
     uncovered_dates = order_dates - calendar_dates
     if uncovered_dates:
-        res.errors.append(
-            f"calendar_dates: missing {len(uncovered_dates)} dates present in orders."
-        )
+        res.errors.append(f"calendar_dates: missing {len(uncovered_dates)} dates present in orders.")
     else:
         res.checks_passed.append("calendar_dates: full coverage of all order purchase dates")
 

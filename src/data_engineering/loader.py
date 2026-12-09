@@ -88,7 +88,5 @@ def fetch_database_row_counts(engine: Engine) -> dict[str, int]:
     counts: dict[str, int] = {}
     with engine.connect() as conn:
         for table_name in LOAD_ORDER:
-            counts[table_name] = int(
-                conn.execute(text(f"SELECT COUNT(*) FROM {table_name}")).scalar_one()
-            )
+            counts[table_name] = int(conn.execute(text(f"SELECT COUNT(*) FROM {table_name}")).scalar_one())
     return counts

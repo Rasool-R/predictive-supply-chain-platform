@@ -96,9 +96,7 @@ def run_pipeline(raw_dir: Path | None = None) -> dict[str, int]:
     if not validation.is_valid:
         for err in validation.errors:
             logger.error("Validation error: %s", err)
-        raise DataValidationError(
-            f"Data validation failed with {len(validation.errors)} error(s)."
-        )
+        raise DataValidationError(f"Data validation failed with {len(validation.errors)} error(s).")
     logger.info("Validation passed (%d checks).", len(validation.checks_passed))
 
     logger.info("Loading validated tables into PostgreSQL via COPY...")
@@ -108,9 +106,7 @@ def run_pipeline(raw_dir: Path | None = None) -> dict[str, int]:
     for table_name, expected in expected_counts.items():
         actual = db_counts[table_name]
         if actual != expected:
-            raise RuntimeError(
-                f"Row count mismatch for '{table_name}': expected {expected}, found {actual}."
-            )
+            raise RuntimeError(f"Row count mismatch for '{table_name}': expected {expected}, found {actual}.")
 
     elapsed = time.perf_counter() - start
     logger.info("ETL pipeline completed cleanly in %.2f seconds.", elapsed)

@@ -13,12 +13,7 @@ EXTRA_CATEGORY_TRANSLATIONS: dict[str, str] = {
 
 def _normalize_zip_prefix(series: pd.Series) -> pd.Series:
     """Normalize Brazilian 5-digit ZIP prefixes as zero-padded strings."""
-    return (
-        series.astype(str)
-        .str.replace(r"\.0$", "", regex=True)
-        .str.strip()
-        .str.zfill(5)
-    )
+    return series.astype(str).str.replace(r"\.0$", "", regex=True).str.strip().str.zfill(5)
 
 
 def _normalize_city(series: pd.Series) -> pd.Series:
@@ -54,9 +49,7 @@ def transform_product_categories(
         if pt not in existing
     ]
 
-    product_cats = (
-        products_df["product_category_name"].dropna().astype(str).str.strip().unique()
-    )
+    product_cats = products_df["product_category_name"].dropna().astype(str).str.strip().unique()
     known = existing | set(EXTRA_CATEGORY_TRANSLATIONS.keys())
     for cat in sorted(product_cats):
         if cat not in known:
@@ -75,27 +68,20 @@ def transform_geolocation(raw_df: pd.DataFrame) -> pd.DataFrame:
     df["city"] = _normalize_city(df["geolocation_city"])
     df["state"] = _normalize_state(df["geolocation_state"])
 
-    coords = (
-        df.groupby("zip_code_prefix", as_index=False)
-        .agg(
-            latitude=("geolocation_lat", "median"),
-            longitude=("geolocation_lng", "median"),
-        )
+    coords = df.groupby("zip_code_prefix", as_index=False).agg(
+        latitude=("geolocation_lat", "median"),
+        longitude=("geolocation_lng", "median"),
     )
 
     city_state = (
         df.groupby(["zip_code_prefix", "city", "state"], as_index=False)
         .size()
         .sort_values(["zip_code_prefix", "size", "city"], ascending=[True, False, True])
-        .drop_duplicates(subset=["zip_code_prefix"], keep="first")[
-            ["zip_code_prefix", "city", "state"]
-        ]
+        .drop_duplicates(subset=["zip_code_prefix"], keep="first")[["zip_code_prefix", "city", "state"]]
     )
 
     result = coords.merge(city_state, on="zip_code_prefix", how="inner")
-    return result[["zip_code_prefix", "latitude", "longitude", "city", "state"]].reset_index(
-        drop=True
-    )
+    return result[["zip_code_prefix", "latitude", "longitude", "city", "state"]].reset_index(drop=True)
 
 
 def transform_customers(raw_df: pd.DataFrame) -> pd.DataFrame:
@@ -137,15 +123,11 @@ def transform_products(raw_df: pd.DataFrame) -> pd.DataFrame:
         {
             "product_id": df["product_id"].astype(str).str.strip(),
             "category_name_pt": category,
-            "product_name_length": pd.to_numeric(
-                df["product_name_lenght"], errors="coerce"
-            ).astype("Int64"),
+            "product_name_length": pd.to_numeric(df["product_name_lenght"], errors="coerce").astype("Int64"),
             "product_description_length": pd.to_numeric(
                 df["product_description_lenght"], errors="coerce"
             ).astype("Int64"),
-            "product_photos_qty": pd.to_numeric(
-                df["product_photos_qty"], errors="coerce"
-            ).astype("Int64"),
+            "product_photos_qty": pd.to_numeric(df["product_photos_qty"], errors="coerce").astype("Int64"),
             "product_weight_g": pd.to_numeric(df["product_weight_g"], errors="coerce").round(2),
             "product_length_cm": pd.to_numeric(df["product_length_cm"], errors="coerce").round(2),
             "product_height_cm": pd.to_numeric(df["product_height_cm"], errors="coerce").round(2),
@@ -172,12 +154,10 @@ def transform_orders(raw_df: pd.DataFrame) -> pd.DataFrame:
     delay_days = pd.Series(pd.NA, index=df.index, dtype="Float64")
 
     lead_time_days.loc[delivered_mask] = (
-        (delivered_ts.loc[delivered_mask] - purchase_ts.loc[delivered_mask]).dt.total_seconds()
-        / 86400.0
+        (delivered_ts.loc[delivered_mask] - purchase_ts.loc[delivered_mask]).dt.total_seconds() / 86400.0
     ).round(2)
     delay_days.loc[delivered_mask] = (
-        (delivered_ts.loc[delivered_mask] - estimated_ts.loc[delivered_mask]).dt.total_seconds()
-        / 86400.0
+        (delivered_ts.loc[delivered_mask] - estimated_ts.loc[delivered_mask]).dt.total_seconds() / 86400.0
     ).round(2)
 
     has_chronology_anomaly = (
@@ -219,9 +199,7 @@ def transform_order_items(raw_df: pd.DataFrame) -> pd.DataFrame:
             "freight_value": pd.to_numeric(df["freight_value"], errors="raise").round(2),
         }
     )
-    return result.drop_duplicates(
-        subset=["order_id", "order_item_id"], keep="first"
-    ).reset_index(drop=True)
+    return result.drop_duplicates(subset=["order_id", "order_item_id"], keep="first").reset_index(drop=True)
 
 
 def transform_order_payments(raw_df: pd.DataFrame) -> pd.DataFrame:
@@ -230,19 +208,15 @@ def transform_order_payments(raw_df: pd.DataFrame) -> pd.DataFrame:
     result = pd.DataFrame(
         {
             "order_id": df["order_id"].astype(str).str.strip(),
-            "payment_sequential": pd.to_numeric(df["payment_sequential"], errors="raise").astype(
-                int
-            ),
+            "payment_sequential": pd.to_numeric(df["payment_sequential"], errors="raise").astype(int),
             "payment_type": df["payment_type"].astype(str).str.strip().str.lower(),
-            "payment_installments": pd.to_numeric(
-                df["payment_installments"], errors="raise"
-            ).astype(int),
+            "payment_installments": pd.to_numeric(df["payment_installments"], errors="raise").astype(int),
             "payment_value": pd.to_numeric(df["payment_value"], errors="raise").round(2),
         }
     )
-    return result.drop_duplicates(
-        subset=["order_id", "payment_sequential"], keep="first"
-    ).reset_index(drop=True)
+    return result.drop_duplicates(subset=["order_id", "payment_sequential"], keep="first").reset_index(
+        drop=True
+    )
 
 
 def transform_order_reviews(raw_df: pd.DataFrame) -> pd.DataFrame:
@@ -256,11 +230,7 @@ def transform_order_reviews(raw_df: pd.DataFrame) -> pd.DataFrame:
             "review_comment_title": df["review_comment_title"],
             "review_comment_message": df["review_comment_message"],
             "review_creation_date": pd.to_datetime(df["review_creation_date"], errors="raise"),
-            "review_answer_timestamp": pd.to_datetime(
-                df["review_answer_timestamp"], errors="coerce"
-            ),
+            "review_answer_timestamp": pd.to_datetime(df["review_answer_timestamp"], errors="coerce"),
         }
     )
-    return result.drop_duplicates(subset=["review_id", "order_id"], keep="first").reset_index(
-        drop=True
-    )
+    return result.drop_duplicates(subset=["review_id", "order_id"], keep="first").reset_index(drop=True)
