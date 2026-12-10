@@ -32,6 +32,7 @@ models/*.pkl
 models/*.joblib
 models/*.keras
 models/*.h5
+models/
 
 # Jupyter Notebooks
 .ipynb_checkpoints/
