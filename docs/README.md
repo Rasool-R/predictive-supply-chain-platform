@@ -1,6 +1,6 @@
 # System Documentation
 
-This directory serves as the **Single Source of Truth** for business definitions, system architecture, data contracts, dataset governance, and operational workflows.
+This directory serves as the **Single Source of Truth** for business definitions, system architecture, data contracts, dataset governance, ML evaluation, and operational workflows.
 
 ## Contents
 
@@ -19,3 +19,5 @@ This directory serves as the **Single Source of Truth** for business definitions
 13. **`13_inventory_supply_chain_report.md` — Inventory & Supply Chain Intelligence Report:** Real observed supplier delivery reliability and lead-time variability integrated with demand forecasts and isolated synthetic stock simulation for explainable purchasing recommendations.
 14. **`14_anomaly_detection_report.md` — Anomaly Detection & False-Positive Report:** Statistical demand shift detection, multivariate Isolation Forest order monitoring, robust inventory movement alerts, and threshold sensitivity analysis.
 15. **`15_mlops_and_operations.md` — MLOps, Containerization & Operations Guide:** MLflow tracking, monitoring thresholds (data quality, PSI drift, forecast degradation, latency), Docker Compose stack, and GitHub Actions CI.
+16. **`16_design_decisions_and_interview_guide.md` — Design Decisions & Technical Interview Guide:** Engineering rationale, ML trade-offs, data governance guardrails, and interview Q&A preparation.
+17. **`17_demo_scenarios_and_verification.md` — Demo Scenarios & Verification Checklist:** Step-by-step API smoke checks, 8-page dashboard walkthrough, MLflow UI demo, and end-to-end verification commands.
