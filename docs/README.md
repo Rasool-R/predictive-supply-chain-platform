@@ -1,6 +1,6 @@
 # System Documentation
 
-This directory serves as the **Single Source of Truth** for business definitions, system architecture, data contracts, dataset governance, and analytical baselines.
+This directory serves as the **Single Source of Truth** for business definitions, system architecture, data contracts, dataset governance, and operational workflows.
 
 ## Contents
 
@@ -18,3 +18,4 @@ This directory serves as the **Single Source of Truth** for business definitions
 12. **`12_attention_forecasting_report.md` — Attention-Based Deep Learning Forecasting Report:** Mathematical foundations of PatchTST, TensorFlow/Keras implementation, RevIN scale normalization, compute profiling, and head-to-head comparison against XGBoost and statistical baselines.
 13. **`13_inventory_supply_chain_report.md` — Inventory & Supply Chain Intelligence Report:** Real observed supplier delivery reliability and lead-time variability integrated with demand forecasts and isolated synthetic stock simulation for explainable purchasing recommendations.
 14. **`14_anomaly_detection_report.md` — Anomaly Detection & False-Positive Report:** Statistical demand shift detection, multivariate Isolation Forest order monitoring, robust inventory movement alerts, and threshold sensitivity analysis.
+15. **`15_mlops_and_operations.md` — MLOps, Containerization & Operations Guide:** MLflow tracking, monitoring thresholds (data quality, PSI drift, forecast degradation, latency), Docker Compose stack, and GitHub Actions CI.
