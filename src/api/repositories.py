@@ -365,13 +365,14 @@ class MLArtifactRepository:
         self.processed_dir = processed_dir
 
     def artifact_availability(self) -> dict[str, bool]:
-        """Report presence of precomputed ML inference and anomaly artifacts."""
+        """Report presence of precomputed ML inference, anomaly, and monitoring artifacts."""
         expected = {
             "patchtst_forecasts": self.processed_dir / "patchtst_28d_forecasts.parquet",
             "xgboost_forecasts": self.processed_dir / "xgboost_28d_forecasts.parquet",
             "oof_backtest": self.processed_dir / "all_models_oof_backtest.parquet",
             "inventory_recommendations": self.processed_dir / "inventory_recommendations.json",
             "anomalies_summary": self.processed_dir / "anomalies_summary.json",
+            "monitoring_report": self.processed_dir / "monitoring_report.json",
         }
         return {name: path.exists() for name, path in expected.items()}
 
@@ -436,3 +437,11 @@ class MLArtifactRepository:
                 f"Anomaly artifact '{path}' not found. Run anomaly detection pipeline first."
             )
         return pd.read_parquet(path)
+
+    def load_monitoring_report(self) -> dict[str, Any]:
+        path = self.processed_dir / "monitoring_report.json"
+        if not path.exists():
+            raise ArtifactUnavailableError(
+                "Monitoring report artifact not found. Run MLOps monitoring pipeline first."
+            )
+        return json.loads(path.read_text(encoding="utf-8"))

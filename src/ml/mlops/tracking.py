@@ -1,4 +1,4 @@
-"""Reproducible MLflow experiment tracking, dataset fingerprinting, and artifact logging."""
+"""Reproducible MLflow experiment tracking, dataset fingerprinting, and Model Registry."""
 
 from __future__ import annotations
 
@@ -9,6 +9,8 @@ from typing import Any
 
 import mlflow
 import pandas as pd
+from mlflow import MlflowClient
+from mlflow.exceptions import MlflowException
 
 
 def compute_dataset_fingerprint(df: pd.DataFrame) -> dict[str, Any]:
@@ -94,3 +96,92 @@ def log_model_experiment_run(
                     mlflow.log_artifact(str(path))
 
         return str(run.info.run_id)
+
+
+def register_champion_model(
+    run_id: str,
+    artifact_subpath: str,
+    registered_model_name: str,
+    model_name: str,
+    model_family: str,
+    category_wape_pct: float,
+    dataset_fingerprint: dict[str, Any],
+    alias: str = "champion",
+) -> dict[str, Any]:
+    """Register the winning model artifact in MLflow Model Registry and set a deployment alias."""
+    client = MlflowClient()
+    description = (
+        "Production multi-horizon demand forecasting model selected via chronological "
+        "4-fold walk-forward validation on Brazilian Olist e-commerce demand panels."
+    )
+    try:
+        client.create_registered_model(name=registered_model_name, description=description)
+    except MlflowException:
+        client.update_registered_model(name=registered_model_name, description=description)
+
+    run = client.get_run(run_id)
+    source_uri = f"{run.info.artifact_uri.rstrip('/')}/{artifact_subpath}"
+    version_desc = (
+        f"{model_name} ({model_family}) | Category WAPE={category_wape_pct:.2f}% | "
+        f"Dataset SHA-256={dataset_fingerprint.get('sha256_prefix', 'unknown')}"
+    )
+    mv = client.create_model_version(
+        name=registered_model_name,
+        source=source_uri,
+        run_id=run_id,
+        description=version_desc,
+    )
+
+    version_tags = {
+        "model_name": model_name,
+        "model_family": model_family,
+        "category_wape_pct": f"{category_wape_pct:.4f}",
+        "dataset_sha256": str(dataset_fingerprint.get("sha256_prefix", "")),
+        "validation_strategy": "chronological_walk_forward",
+    }
+    for tag_key, tag_val in version_tags.items():
+        client.set_model_version_tag(
+            name=registered_model_name,
+            version=str(mv.version),
+            key=tag_key,
+            value=tag_val,
+        )
+
+    client.set_registered_model_alias(
+        name=registered_model_name,
+        alias=alias,
+        version=str(mv.version),
+    )
+
+    return {
+        "registered_model_name": registered_model_name,
+        "version": str(mv.version),
+        "alias": alias,
+        "model_uri": f"models:/{registered_model_name}@{alias}",
+        "source_run_id": run_id,
+        "model_name": model_name,
+        "model_family": model_family,
+        "category_wape_pct": round(float(category_wape_pct), 2),
+        "dataset_sha256": str(dataset_fingerprint.get("sha256_prefix", "")),
+    }
+
+
+def get_registered_model_summary(
+    registered_model_name: str,
+    alias: str = "champion",
+) -> dict[str, Any] | None:
+    """Fetch active model version metadata for a registered model alias from MLflow."""
+    client = MlflowClient()
+    try:
+        mv = client.get_model_version_by_alias(name=registered_model_name, alias=alias)
+    except Exception:
+        return None
+    return {
+        "registered_model_name": registered_model_name,
+        "version": str(mv.version),
+        "alias": alias,
+        "model_uri": f"models:/{registered_model_name}@{alias}",
+        "source_run_id": str(mv.run_id),
+        "status": str(mv.status),
+        "tags": dict(mv.tags) if mv.tags else {},
+    }

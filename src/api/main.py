@@ -23,14 +23,7 @@ from src.api.dependencies import (
 )
 from src.api.exceptions import DomainAPIError
 from src.api.repositories import DatabaseAnalyticsRepository, MLArtifactRepository
-from src.api.routers import (
-    anomalies,
-    customers,
-    forecasting,
-    inventory,
-    sales,
-    supply_chain,
-)
+from src.api.routers import anomalies, customers, forecasting, inventory, monitoring, sales, supply_chain
 from src.api.schemas import ErrorResponse, ExecutiveOverviewResponse, HealthResponse
 from src.api.services import (
     AnomalyService,
@@ -153,6 +146,7 @@ def create_app() -> FastAPI:
     app.include_router(inventory.router)
     app.include_router(supply_chain.router)
     app.include_router(anomalies.router)
+    app.include_router(monitoring.router)
 
     return app
 

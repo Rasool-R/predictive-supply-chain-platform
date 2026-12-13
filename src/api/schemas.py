@@ -188,3 +188,18 @@ class AnomalySummaryResponse(BaseModel):
 
     analytical_layer: Literal["predicted"] = "predicted"
     summary: dict[str, Any]
+
+
+class MonitoringStatusResponse(BaseModel):
+    """Operational MLOps monitoring report and active Model Registry metadata."""
+
+    analytical_layer: Literal["predicted"] = "predicted"
+    generated_at_utc: str
+    overall_status: Literal["PASS", "WARN", "FAIL"]
+    dataset_fingerprint: dict[str, Any]
+    data_quality: dict[str, Any]
+    data_drift: dict[str, Any]
+    forecast_degradation: dict[str, Any]
+    latency_benchmarks: dict[str, Any]
+    mlflow_runs: dict[str, str] = Field(default_factory=dict)
+    model_registry: dict[str, Any] | None = None

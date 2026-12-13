@@ -22,6 +22,7 @@ import type {
   SupplierPerformanceRow,
   SupplyChainRisksResponse,
   TargetForecastResponse,
+  MonitoringStatusResponse,
 } from "./types";
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
@@ -236,4 +237,7 @@ export const apiClient = {
       severity,
       limit,
     }),
+    
+  getMonitoringStatus: () =>
+    fetchJson<MonitoringStatusResponse>("/api/v1/monitoring/status"),
 };

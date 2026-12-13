@@ -421,3 +421,63 @@ export interface ExecutiveOverviewResponse {
   inventory: InventoryOverviewMetrics;
   anomalies: AnomalySummaryPayload;
 }
+
+export interface ModelRegistryInfo {
+  registered_model_name: string;
+  version: string;
+  alias: string;
+  model_uri: string;
+  source_run_id: string;
+  model_name: string;
+  model_family: string;
+  category_wape_pct: number;
+  dataset_sha256: string;
+}
+
+export interface SeriesDriftRow {
+  series_id: string;
+  reference_mean: number;
+  recent_mean: number;
+  mean_shift_pct: number;
+  psi: number;
+  drift_level: "HIGH" | "MODERATE" | "LOW";
+}
+
+export interface MonitoringStatusResponse {
+  analytical_layer: "predicted";
+  generated_at_utc: string;
+  overall_status: "PASS" | "WARN" | "FAIL";
+  dataset_fingerprint: {
+    rows: number;
+    series_count: number;
+    min_date: string | null;
+    max_date: string | null;
+    sha256_prefix: string;
+  };
+  data_quality: {
+    status: "PASS" | "WARN" | "FAIL";
+    total_rows: number;
+    duplicate_keys: number;
+    negative_demand_rows: number;
+    missing_date_gaps: number;
+    max_missing_feature_rate_pct: number;
+  };
+  data_drift: {
+    status: "PASS" | "WARN";
+    reference_window: string;
+    recent_window: string;
+    high_drift_series_count: number;
+    moderate_drift_series_count: number;
+    series_drift: SeriesDriftRow[];
+  };
+  forecast_degradation: {
+    status: "PASS" | "WARN";
+    wape_degradation_threshold_pct: number;
+  };
+  latency_benchmarks: Record<
+    string,
+    { runs: number; mean_ms: number; p95_ms: number; max_ms: number }
+  >;
+  mlflow_runs: Record<string, string>;
+  model_registry: ModelRegistryInfo | null;
+}

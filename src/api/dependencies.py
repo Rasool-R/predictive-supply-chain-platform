@@ -12,6 +12,7 @@ from src.api.services import (
     CustomerService,
     ForecastingService,
     InventoryService,
+    MonitoringService,
     SalesService,
     SupplyChainService,
 )
@@ -71,3 +72,9 @@ def get_anomaly_service(
 
 def get_app_settings() -> Settings:
     return get_settings()
+
+
+def get_monitoring_service(
+    artifact_repo: MLArtifactRepository = Depends(get_artifact_repository),
+) -> MonitoringService:
+    return MonitoringService(artifact_repo=artifact_repo)

@@ -609,3 +609,26 @@ class AnomalyService:
         )
         paged, meta = _paginate_list(unified, limit=limit, offset=offset)
         return paged, meta, provenance
+
+
+class MonitoringService:
+    """Service layer exposing MLOps data quality, drift, degradation, and registry status."""
+
+    def __init__(self, artifact_repo: MLArtifactRepository) -> None:
+        self.artifact_repo = artifact_repo
+
+    def get_status(self) -> dict[str, Any]:
+        return self.artifact_repo.load_monitoring_report()
+
+    def get_drift_series(
+        self,
+        drift_level: str | None = None,
+        limit: int = 25,
+        offset: int = 0,
+    ) -> tuple[list[dict[str, Any]], PaginationMeta]:
+        report = self.artifact_repo.load_monitoring_report()
+        records = list(report.get("data_drift", {}).get("series_drift", []))
+        if drift_level:
+            target = drift_level.upper()
+            records = [r for r in records if str(r.get("drift_level", "")).upper() == target]
+        return _paginate_list(records, limit=limit, offset=offset)
