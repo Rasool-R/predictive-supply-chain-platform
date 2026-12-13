@@ -24,7 +24,9 @@ services:
       retries: 10
 
   mlflow:
-    image: ghcr.io/mlflow/mlflow:v2.17.2
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
     container_name: supply_chain_mlflow
     restart: unless-stopped
     command: >
