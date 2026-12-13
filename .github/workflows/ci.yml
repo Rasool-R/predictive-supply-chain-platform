@@ -63,7 +63,8 @@ jobs:
             tests/test_data_engineering.py \
             tests/test_demand_forecasting.py \
             tests/test_patchtst_forecasting.py \
-            tests/test_mlops_monitoring.py
+            tests/test_mlops_monitoring.py \
+            tests/test_api_contracts_ci.py
 
   frontend-typecheck-and-build:
     runs-on: ubuntu-latest
