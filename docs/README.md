@@ -21,3 +21,4 @@ This directory serves as the **Single Source of Truth** for business definitions
 15. **`15_mlops_and_operations.md` — MLOps, Containerization & Operations Guide:** MLflow tracking, monitoring thresholds (data quality, PSI drift, forecast degradation, latency), Docker Compose stack, and GitHub Actions CI.
 16. **`16_design_decisions_and_interview_guide.md` — Design Decisions & Technical Interview Guide:** Engineering rationale, ML trade-offs, data governance guardrails, and interview Q&A preparation.
 17. **`17_demo_scenarios_and_verification.md` — Demo Scenarios & Verification Checklist:** Step-by-step API smoke checks, 8-page dashboard walkthrough, MLflow UI demo, and end-to-end verification commands.
+18. **`18_technical_presentation_outline.md` — Technical Presentation Outline:** 10-slide presentation deck blueprint with verified metrics, visual cues, and a 5-minute live demo flow for interviews and portfolio reviews.

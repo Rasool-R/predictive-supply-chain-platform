@@ -61,27 +61,63 @@ Tracked in MLflow under dataset SHA-256 `7645784af9c2ea32` (`7,904` daily panel 
 
 ## System Architecture
 
-```text
-Raw Olist CSVs (data/raw/olist)
-        │
-        ▼
-[ETL & Validation Pipeline] ──► PostgreSQL 16 (10 Real/Ref + 2 Isolated Synthetic Tables)
-                                        │
-        ┌───────────────────────────────┼───────────────────────────────┐
-        ▼                               ▼                               ▼
-[SQL Analytics Modules]     [Offline ML & Anomaly Pipelines]    [MLflow + Monitoring]
-  • Sales & Seasonality       • PatchTST (TF/Keras) & XGBoost     • SHA-256 Fingerprints
-  • RFM, Clustering, Cohorts  • Isolation Forest & Robust Z       • PSI Drift & WAPE Alerts
-  • Supplier Reliability      • Explainable Inventory Engine      • monitoring_report.json
-        │                               │
-        └───────────────┬───────────────┘
-                        ▼
-         FastAPI Backend (/api/v1/*, /health, /docs)
-                        │
-                        ▼
-     React + TypeScript + Plotly Dashboard (8 Views)
+### End-to-End Platform Architecture
+
+```mermaid
+flowchart TB
+    subgraph Ingestion["1. Data Engineering Layer"]
+        CSV["Raw Olist CSVs (9 files)"]
+        ETL["Validation (22 Checks) & psycopg3 COPY Pipeline"]
+        CSV --> ETL
+    end
+
+    subgraph Storage["2. Canonical Relational Store (PostgreSQL 16)"]
+        RealDB[("10 Observed & Reference Tables<br/>(orders, customers, products, sellers, calendar)")]
+        SynthDB[("2 Isolated Synthetic Tables<br/>(synthetic_inventory_snapshots, synthetic_purchase_orders)")]
+        ETL --> RealDB
+        RealDB -. "Seeded Simulation" .-> SynthDB
+    end
+
+    subgraph AnalyticsML["3. Analytics, ML & MLOps Layer"]
+        SQLMod["SQL Analytics Modules<br/>(Sales, RFM/Cohorts, Supplier OTD)"]
+        Forecast["Demand Forecasting<br/>(Baselines, XGBoost, PatchTST + RevIN)"]
+        InvAnom["Inventory Engine & Anomaly Detection<br/>(Safety Stock/ROP, MAD/IQR, Isolation Forest)"]
+        MLflow["MLflow Tracking & Model Registry<br/>(supply_chain_demand_forecaster@champion)"]
+        Monitor["Production Monitoring<br/>(Data Quality, PSI Drift, WAPE Degradation)"]
+
+        RealDB --> SQLMod
+        RealDB --> Forecast
+        RealDB --> InvAnom
+        SynthDB --> InvAnom
+        Forecast --> InvAnom
+        Forecast --> MLflow
+        Forecast --> Monitor
+    end
+
+    subgraph Serving["4. Serving & Presentation Layer"]
+        Artifacts[("Read-Only ML & Monitoring Artifacts<br/>(Parquet / JSON)")]
+        API["FastAPI REST Backend (/api/v1/*)<br/>Router → Service → Repository"]
+        UI["React + TypeScript + Plotly Dashboard<br/>(8 Interactive Views)"]
+
+        Forecast --> Artifacts
+        InvAnom --> Artifacts
+        Monitor --> Artifacts
+        SQLMod --> API
+        Artifacts --> API
+        API --> UI
+    end
 ```
 
+### Analytical Separation & Data Governance Flow
+
+```mermaid
+flowchart LR
+    Obs["Observed Real Data<br/>(PostgreSQL Olist Tables)"] --> Desc["Descriptive Layer<br/>badge: observed<br/>Sales, RFM, Cohorts, Supplier OTD"]
+    Obs --> Pred["Predictive Layer<br/>badge: predicted<br/>PatchTST/XGBoost + Anomaly Triggers"]
+    Synth["Synthetic Stock Layer<br/>(synthetic_* tables)"] --> Rec["Decision Layer<br/>badge: recommendation<br/>Safety Stock, ROP, REORDER/HOLD/REDUCE"]
+    Pred --> Rec
+    Obs --> Rec
+```
 ---
 
 ## Repository Structure
